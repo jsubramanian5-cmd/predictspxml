@@ -505,9 +505,6 @@ public partial class MainWindow : Window
         DockPanel.SetDock(card, Dock.Top);
         panel.Children.Add(card);
 
-        if (horizon == "monthly")
-            AddCondorSection(panel, "monthly", "VIX_History.csv", "VIX");
-
         var grid = new DataGrid
         {
             AutoGenerateColumns = false,
