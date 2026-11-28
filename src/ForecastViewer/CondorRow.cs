@@ -2,13 +2,15 @@ using System.ComponentModel;
 
 namespace ForecastViewer;
 
-/// <summary>One row of the condor table, with the paper-trade checkbox.</summary>
+/// <summary>One row of a strategy table (condor or credit spread), with the paper-trade checkbox.</summary>
 public sealed class CondorRow : INotifyPropertyChanged
 {
     private bool _paper;
 
-    public CondorRow(Condor.Structure structure, Condor.Inputs inputs, string horizon, string expiration, DateTime asOf)
+    public CondorRow(Condor.Structure structure, Condor.Inputs inputs, string horizon, string expiration, DateTime asOf,
+        string strategy = Strategies.IronCondor)
     {
+        Strategy = strategy;
         Structure = structure;
         Inputs = inputs;
         Horizon = horizon;
@@ -16,6 +18,7 @@ public sealed class CondorRow : INotifyPropertyChanged
         AsOfDate = asOf;
     }
 
+    public string Strategy { get; }
     public Condor.Structure Structure { get; }
     public Condor.Inputs Inputs { get; }
     public string Horizon { get; }
@@ -66,6 +69,7 @@ public sealed class CondorRow : INotifyPropertyChanged
     {
         AsOfDate = AsOfDate,
         Horizon = Horizon,
+        Strategy = Strategy,
         Expiration = Expiration,
         Structure = Structure.Name,
         LongPut = Structure.LongPut,

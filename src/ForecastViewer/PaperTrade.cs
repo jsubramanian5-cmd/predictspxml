@@ -5,12 +5,14 @@ using System.Text.Json.Serialization;
 
 namespace ForecastViewer;
 
-/// <summary>A condor the user picked for paper trading. Stored as picked; results are computed from settlements at display time.</summary>
+/// <summary>A strategy (iron condor or credit spread) the user picked for paper trading. Stored as picked; results are computed from settlements at display time.</summary>
 public sealed class PaperTrade
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public DateTime AsOfDate { get; set; }
     public string Horizon { get; set; } = "";
+    /// <summary>Strategy name (see <see cref="Strategies"/>). Trades saved before spreads existed have none and are condors.</summary>
+    public string Strategy { get; set; } = Strategies.IronCondor;
     public string Expiration { get; set; } = "";
     public string Structure { get; set; } = "";
     public double LongPut { get; set; }
@@ -46,7 +48,7 @@ public sealed class PaperTrade
 
     /// <summary>Largest credit that makes sense for this structure, in dollars per 1-lot.</summary>
     [JsonIgnore]
-    public double MaxCredit => Condor.Multiplier * (ShortPut - LongPut);
+    public double MaxCredit => Condor.Multiplier * Math.Max(ShortPut - LongPut, LongCall - ShortCall);
 
     /// <summary>Expiry P&amp;L in dollars per 1-lot, using the fill credit when one was entered.</summary>
     public double PnlAt(double settlement) => PnlAt(settlement, EffectiveCredit);
@@ -60,6 +62,14 @@ public sealed class PaperTrade
         var callLoss = Math.Clamp(settlement - ShortCall, 0, LongCall - ShortCall);
         return credit - Condor.Multiplier * (putLoss + callLoss);
     }
+}
+
+/// <summary>Strategy names shown in the viewer and stored on paper trades.</summary>
+public static class Strategies
+{
+    public const string IronCondor = "Iron Condor";
+    public const string PutCreditSpread = "Put Credit Spread";
+    public const string CallCreditSpread = "Call Credit Spread";
 }
 
 public static class PaperTradeStore
@@ -106,8 +116,14 @@ public sealed class PaperTradeRow
     public DateTime AsOfDate => Trade.AsOfDate;
     public string Horizon => Trade.Horizon;
     public string Expiration => Trade.Expiration;
+    public string Strategy => Trade.Strategy;
     public string Structure => Trade.Structure;
-    public string Strikes => $"{Trade.LongPut:0}/{Trade.ShortPut:0} - {Trade.ShortCall:0}/{Trade.LongCall:0}";
+    public string Strikes => Trade.Strategy switch
+    {
+        Strategies.PutCreditSpread => $"{Trade.LongPut:0}/{Trade.ShortPut:0} put",
+        Strategies.CallCreditSpread => $"{Trade.ShortCall:0}/{Trade.LongCall:0} call",
+        _ => $"{Trade.LongPut:0}/{Trade.ShortPut:0} - {Trade.ShortCall:0}/{Trade.LongCall:0}",
+    };
     /// <summary>The model's credit at the time of the pick.</summary>
     public double Credit => Trade.Credit;
 
@@ -137,8 +153,14 @@ public sealed class PaperTradeRow
     public double? ModelPnl => Settlement == null ? null : Trade.ModelPnlAt(Settlement.Level);
     public string Result => Pnl is null ? "Open" : Pnl > 0 ? "Win" : "Loss";
 
+    /// <summary>Did the settlement leave every short strike out of the money?</summary>
     public string InsideShorts => Settlement == null ? "" :
-        Settlement.Level >= Trade.ShortPut && Settlement.Level <= Trade.ShortCall ? "Yes" : "No";
+        (Trade.Strategy switch
+        {
+            Strategies.PutCreditSpread => Settlement.Level >= Trade.ShortPut,
+            Strategies.CallCreditSpread => Settlement.Level <= Trade.ShortCall,
+            _ => Settlement.Level >= Trade.ShortPut && Settlement.Level <= Trade.ShortCall,
+        }) ? "Yes" : "No";
 
     /// <summary>Did the settlement land inside the forecast's own P10-P90 range?</summary>
     public string InsideForecast => Settlement == null ? "" :
@@ -152,5 +174,5 @@ public sealed class PaperTradeRow
 }
 
 public sealed record StructureStat(
-    string Structure, int Trades, int Settled, int Wins, double? WinRate, double TotalPnl, double? AveragePnl,
+    string Strategy, string Structure, int Trades, int Settled, int Wins, double? WinRate, double TotalPnl, double? AveragePnl,
     double? AverageSlippage);

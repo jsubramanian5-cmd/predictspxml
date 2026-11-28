@@ -77,28 +77,34 @@ public partial class MainWindow : Window
         BuildPanel(WeeklyPanel, rows, "weekly");
         BuildPanel(MonthlyPanel, rows, "monthly");
         BuildScorecard();
-        BuildCondor();
+        BuildStrategies();
         BuildJournal();
         StatusText.Text = $"Loaded {rows.Count} rows at {DateTime.Now:HH:mm:ss}" +
                           (errors > 0 ? $" ({errors} file(s) failed to parse)" : "");
     }
 
-    // Reload (not just BuildCondor) so the condor shown on the Monthly tab picks up the new inputs too.
+    // Reload so the journal and every strategy tab pick up the new inputs.
     private void Recalculate_Click(object sender, RoutedEventArgs e) => Reload();
 
     private static bool TryParse(string text, out double value) =>
         double.TryParse(text, System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out value);
 
-    private void BuildCondor()
+    private void BuildStrategies()
     {
-        CondorPanel.Children.Clear();
-        AddCondorSection(CondorPanel, "weekly", "VIX9D_History.csv", "VIX9D");
-        AddCondorSection(CondorPanel, "monthly", "VIX_History.csv", "VIX");
+        foreach (var (panel, strategy) in new[] { (CondorPanel, Strategies.IronCondor),
+                     (PutSpreadPanel, Strategies.PutCreditSpread), (CallSpreadPanel, Strategies.CallCreditSpread) })
+        {
+            panel.Children.Clear();
+            AddStrategySection(panel, strategy, "weekly", "VIX9D_History.csv", "VIX9D");
+            AddStrategySection(panel, strategy, "monthly", "VIX_History.csv", "VIX");
+        }
     }
 
-    /// <summary>Appends the range vs. delta-neutral condor for the latest issued forecast of a horizon.</summary>
-    private void AddCondorSection(DockPanel panel, string horizon, string volFile, string volName)
+    private static readonly double[] ShortDeltas = { 0.05, 0.10, 0.15, 0.20 };
+
+    /// <summary>Appends one strategy's candidate structures for the latest issued forecast of a horizon.</summary>
+    private void AddStrategySection(DockPanel panel, string strategy, string horizon, string volFile, string volName)
     {
         void Message(string text)
         {
@@ -110,7 +116,7 @@ public partial class MainWindow : Window
         if (!TryParse(WingBox.Text, out var wing) || wing <= 0 ||
             !TryParse(RateBox.Text, out var rate) || !TryParse(DivBox.Text, out var div))
         {
-            Message("Enter valid numbers for wing width, rate and dividend yield (Strategies > Iron Condor tab).");
+            Message("Enter valid numbers for wing width, rate and dividend yield (Strategies tab).");
             return;
         }
 
@@ -143,7 +149,12 @@ public partial class MainWindow : Window
 
             var inputs = new Condor.Inputs(f.ReferenceClose.Value, days / 365.0, vol.Value.Value,
                 rate / 100, div / 100, wing, f.P10.Value, f.P90.Value);
-            var (range, neutral) = Condor.Solve(inputs);
+            var structures = strategy switch
+            {
+                Strategies.PutCreditSpread => Condor.PutSpreads(inputs, ShortDeltas),
+                Strategies.CallCreditSpread => Condor.CallSpreads(inputs, ShortDeltas),
+                _ => SolveCondors(inputs),
+            };
 
             var header = new TextBlock
             {
@@ -155,10 +166,8 @@ public partial class MainWindow : Window
             DockPanel.SetDock(header, Dock.Top);
             panel.Children.Add(header);
 
-            var structures = new[] { range, neutral }
-                .Concat(new[] { 0.05, 0.10, 0.15, 0.20 }.Select(d => Condor.SolveByShortDelta(inputs, d)));
             var condorRows = structures
-                .Select(s => new CondorRow(s, inputs, horizon, f.Expiration, f.AsOfDate))
+                .Select(s => new CondorRow(s, inputs, horizon, f.Expiration, f.AsOfDate, strategy))
                 .ToList();
             foreach (var row in condorRows)
             {
@@ -192,20 +201,36 @@ public partial class MainWindow : Window
                 CellTemplate = new DataTemplate { VisualTree = checkbox },
             });
             grid.Columns.Add(Col("Structure", nameof(Condor.Structure.Name)));
-            grid.Columns.Add(Col("Long put", nameof(Condor.Structure.LongPut), "N0"));
-            grid.Columns.Add(Col("Short put", nameof(Condor.Structure.ShortPut), "N0"));
-            grid.Columns.Add(Col("Short call", nameof(Condor.Structure.ShortCall), "N0"));
-            grid.Columns.Add(Col("Long call", nameof(Condor.Structure.LongCall), "N0"));
+            var puts = strategy != Strategies.CallCreditSpread;
+            var calls = strategy != Strategies.PutCreditSpread;
+            if (puts)
+            {
+                grid.Columns.Add(Col("Long put", nameof(Condor.Structure.LongPut), "N0"));
+                grid.Columns.Add(Col("Short put", nameof(Condor.Structure.ShortPut), "N0"));
+            }
+            if (calls)
+            {
+                grid.Columns.Add(Col("Short call", nameof(Condor.Structure.ShortCall), "N0"));
+                grid.Columns.Add(Col("Long call", nameof(Condor.Structure.LongCall), "N0"));
+            }
             grid.Columns.Add(Col("Net delta", nameof(Condor.Structure.NetDelta), "+0.0;-0.0;0.0"));
             grid.Columns.Add(Col("Credit $", nameof(Condor.Structure.Credit), "N0"));
             grid.Columns.Add(Col("Max loss $", nameof(Condor.Structure.MaxLoss), "N0"));
-            grid.Columns.Add(Col("Lower B/E", nameof(Condor.Structure.LowerBreakeven), "N0"));
-            grid.Columns.Add(Col("Upper B/E", nameof(Condor.Structure.UpperBreakeven), "N0"));
-            grid.Columns.Add(Col("P(between shorts)", nameof(Condor.Structure.ProbBetweenShorts), "P0"));
+            if (puts) grid.Columns.Add(Col(calls ? "Lower B/E" : "Break-even", nameof(Condor.Structure.LowerBreakeven), "N0"));
+            if (calls) grid.Columns.Add(Col(puts ? "Upper B/E" : "Break-even", nameof(Condor.Structure.UpperBreakeven), "N0"));
+            grid.Columns.Add(Col(puts && calls ? "P(between shorts)" : "P(short expires OTM)",
+                nameof(Condor.Structure.ProbBetweenShorts), "P0"));
             grid.Columns.Add(Col("P(profit)", nameof(Condor.Structure.ProbProfit), "P0"));
             DockPanel.SetDock(grid, Dock.Top);
             panel.Children.Add(grid);
         }
+    }
+
+    /// <summary>Range and delta-neutral condors, then conventional condors with shorts at fixed deltas.</summary>
+    private static List<Condor.Structure> SolveCondors(Condor.Inputs inputs)
+    {
+        var (range, neutral) = Condor.Solve(inputs);
+        return new[] { range, neutral }.Concat(ShortDeltas.Select(d => Condor.SolveByShortDelta(inputs, d))).ToList();
     }
 
     // ---- Paper trading -------------------------------------------------
@@ -289,7 +314,7 @@ public partial class MainWindow : Window
             PaperPanel.Children.Add(element);
         }
 
-        var rows = _trades.OrderByDescending(t => t.AsOfDate).ThenBy(t => t.Horizon).ThenBy(t => t.Structure)
+        var rows = _trades.OrderByDescending(t => t.AsOfDate).ThenBy(t => t.Horizon).ThenBy(t => t.Strategy).ThenBy(t => t.Structure)
             .Select(t => new PaperTradeRow(t, _settlements.GetValueOrDefault(SettlementKey(t.Horizon, t.Expiration))))
             .ToList();
         var settled = rows.Where(r => r.IsSettled).ToList();
@@ -298,7 +323,7 @@ public partial class MainWindow : Window
         {
             Add(new TextBlock
             {
-                Text = "No paper trades yet. Tick the Paper box on a condor in the Strategies > Iron Condor tab to start your journal.",
+                Text = "No paper trades yet. Tick the Paper box on any structure in the Strategies tab to start your journal.",
                 Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap,
             }, Dock.Top);
             return;
@@ -326,20 +351,21 @@ public partial class MainWindow : Window
         }, Dock.Top);
 
         // Per-structure results: shows which way of choosing a condor is working.
-        var stats = rows.GroupBy(r => r.Structure).Select(g =>
+        var stats = rows.GroupBy(r => (r.Strategy, r.Structure)).Select(g =>
         {
             var s = g.Where(r => r.IsSettled).ToList();
             var w = s.Count(r => r.Pnl > 0);
             var pnl = s.Sum(r => r.Pnl ?? 0);
             var slips = g.Where(r => r.Slippage != null).Select(r => r.Slippage!.Value).ToList();
-            return new StructureStat(g.Key, g.Count(), s.Count, w,
+            return new StructureStat(g.Key.Strategy, g.Key.Structure, g.Count(), s.Count, w,
                 s.Count == 0 ? null : (double)w / s.Count, pnl, s.Count == 0 ? null : pnl / s.Count,
                 slips.Count == 0 ? null : slips.Average());
-        }).OrderBy(x => x.Structure).ToList();
+        }).OrderBy(x => x.Strategy).ThenBy(x => x.Structure).ToList();
 
         Add(new TextBlock { Text = "By structure", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) }, Dock.Top);
         var statGrid = NewReadOnlyGrid(stats);
         statGrid.MaxHeight = 220;
+        statGrid.Columns.Add(Col("Strategy", nameof(StructureStat.Strategy)));
         statGrid.Columns.Add(Col("Structure", nameof(StructureStat.Structure)));
         statGrid.Columns.Add(Col("Trades", nameof(StructureStat.Trades)));
         statGrid.Columns.Add(Col("Settled", nameof(StructureStat.Settled)));
@@ -362,6 +388,7 @@ public partial class MainWindow : Window
         journal.Columns.Add(Col("Picked", nameof(PaperTradeRow.AsOfDate), "yyyy-MM-dd"));
         journal.Columns.Add(Col("Horizon", nameof(PaperTradeRow.Horizon)));
         journal.Columns.Add(Col("Expiration", nameof(PaperTradeRow.Expiration)));
+        journal.Columns.Add(Col("Strategy", nameof(PaperTradeRow.Strategy)));
         journal.Columns.Add(Col("Structure", nameof(PaperTradeRow.Structure)));
         journal.Columns.Add(Col("Strikes", nameof(PaperTradeRow.Strikes)));
         journal.Columns.Add(Col("Model credit $", nameof(PaperTradeRow.Credit), "N0"));

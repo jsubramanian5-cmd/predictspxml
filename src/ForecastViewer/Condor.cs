@@ -144,6 +144,69 @@ public static class Condor
         return Build(i, $"Possible ({targetDelta * 100:0}-delta shorts)", shortPut, shortCall);
     }
 
+    // ---- Vertical credit spreads -----------------------------------------
+    // Returned as a Structure with the unused side's strikes and break-even set to 0, so the
+    // condor's expiry P&L formula (PaperTrade.PnlAt) gives the right answer unchanged.
+    // ProbBetweenShorts is then the probability the short strike expires out of the money.
+
+    /// <summary>Short put at <paramref name="shortPut"/>, long put one wing width lower.</summary>
+    public static Structure PutSpread(Inputs i, string name, double shortPut)
+    {
+        var longPut = shortPut - i.WingWidth;
+        var credit = Multiplier * (PutPrice(i, shortPut) - PutPrice(i, longPut));
+        var delta = Multiplier * (-PutDelta(i, shortPut) + PutDelta(i, longPut));
+        var breakeven = shortPut - credit / Multiplier;
+        return new Structure(name, longPut, shortPut, 0, 0, delta, credit, Multiplier * i.WingWidth - credit,
+            Cdf(D(i, shortPut).d2), breakeven, 0, Cdf(D(i, breakeven).d2));
+    }
+
+    /// <summary>Short call at <paramref name="shortCall"/>, long call one wing width higher.</summary>
+    public static Structure CallSpread(Inputs i, string name, double shortCall)
+    {
+        var longCall = shortCall + i.WingWidth;
+        var credit = Multiplier * (CallPrice(i, shortCall) - CallPrice(i, longCall));
+        var delta = Multiplier * (-CallDelta(i, shortCall) + CallDelta(i, longCall));
+        var breakeven = shortCall + credit / Multiplier;
+        return new Structure(name, 0, 0, shortCall, longCall, delta, credit, Multiplier * i.WingWidth - credit,
+            1 - Cdf(D(i, shortCall).d2), 0, breakeven, 1 - Cdf(D(i, breakeven).d2));
+    }
+
+    /// <summary>Put spreads: short at P10 rounded down to 5 points, then at about 5/10/15/20 delta.</summary>
+    public static List<Structure> PutSpreads(Inputs i, IEnumerable<double> deltas)
+    {
+        var result = new List<Structure> { PutSpread(i, "Range (P10 short)", Math.Floor(i.P10 / 5) * 5) };
+        foreach (var d in deltas)
+            if (StrikeAtDelta(i, d, put: true) is { } k)
+                result.Add(PutSpread(i, $"{d * 100:0}-delta short", k));
+        return result;
+    }
+
+    /// <summary>Call spreads: short at P90 rounded up to 5 points, then at about 5/10/15/20 delta.</summary>
+    public static List<Structure> CallSpreads(Inputs i, IEnumerable<double> deltas)
+    {
+        var result = new List<Structure> { CallSpread(i, "Range (P90 short)", Math.Ceiling(i.P90 / 5) * 5) };
+        foreach (var d in deltas)
+            if (StrikeAtDelta(i, d, put: false) is { } k)
+                result.Add(CallSpread(i, $"{d * 100:0}-delta short", k));
+        return result;
+    }
+
+    /// <summary>The out-of-the-money 5-point strike whose absolute delta is closest to the target.</summary>
+    private static double? StrikeAtDelta(Inputs i, double targetDelta, bool put)
+    {
+        double? best = null;
+        var bestGap = double.MaxValue;
+        var lo = Math.Floor(i.Spot * 0.7 / 5) * 5;
+        var hi = Math.Ceiling(i.Spot * 1.3 / 5) * 5;
+        for (var k = lo; k <= hi; k += 5)
+        {
+            if (put ? k >= i.Spot || k - i.WingWidth <= 0 : k <= i.Spot) continue;
+            var gap = Math.Abs(Math.Abs(put ? PutDelta(i, k) : CallDelta(i, k)) - targetDelta);
+            if (gap < bestGap) { bestGap = gap; best = k; }
+        }
+        return best;
+    }
+
     // ---- Volatility lookup --------------------------------------------
 
     /// <summary>Latest close from a Cboe-style history CSV (DATE as MM/dd/yyyy, CLOSE column), as a decimal (e.g. 0.27).</summary>
