@@ -171,24 +171,50 @@ public static class Condor
             1 - Cdf(D(i, shortCall).d2), 0, breakeven, 1 - Cdf(D(i, breakeven).d2));
     }
 
-    /// <summary>Put spreads: short at P10 rounded down to 5 points, then at about 5/10/15/20 delta.</summary>
-    public static List<Structure> PutSpreads(Inputs i, IEnumerable<double> deltas)
+    /// <summary>
+    /// Put spreads: short at P10 rounded down to 5 points, the delta-capped spread, then shorts at about
+    /// 5/10/15/20 delta. A single vertical cannot be delta-neutral, so the capped row is the closest to the
+    /// range spread whose |net delta| is at most <paramref name="deltaCap"/> (share-equivalents per 1-lot).
+    /// </summary>
+    public static List<Structure> PutSpreads(Inputs i, IEnumerable<double> deltas, double deltaCap)
     {
-        var result = new List<Structure> { PutSpread(i, "Range (P10 short)", Math.Floor(i.P10 / 5) * 5) };
+        var start = Math.Floor(i.P10 / 5) * 5;
+        var result = new List<Structure> { PutSpread(i, "Range (P10 short)", start), Capped(i, deltaCap, start, put: true) };
         foreach (var d in deltas)
             if (StrikeAtDelta(i, d, put: true) is { } k)
                 result.Add(PutSpread(i, $"{d * 100:0}-delta short", k));
         return result;
     }
 
-    /// <summary>Call spreads: short at P90 rounded up to 5 points, then at about 5/10/15/20 delta.</summary>
-    public static List<Structure> CallSpreads(Inputs i, IEnumerable<double> deltas)
+    /// <summary>Call spreads: as <see cref="PutSpreads"/>, with the range short at P90 rounded up to 5 points.</summary>
+    public static List<Structure> CallSpreads(Inputs i, IEnumerable<double> deltas, double deltaCap)
     {
-        var result = new List<Structure> { CallSpread(i, "Range (P90 short)", Math.Ceiling(i.P90 / 5) * 5) };
+        var start = Math.Ceiling(i.P90 / 5) * 5;
+        var result = new List<Structure> { CallSpread(i, "Range (P90 short)", start), Capped(i, deltaCap, start, put: false) };
         foreach (var d in deltas)
             if (StrikeAtDelta(i, d, put: false) is { } k)
                 result.Add(CallSpread(i, $"{d * 100:0}-delta short", k));
         return result;
+    }
+
+    /// <summary>
+    /// Walks the short strike outward from the range strike in 5-point steps (out of the money, where the
+    /// spread's delta only shrinks) and returns the first spread with |net delta| within the cap. If none
+    /// qualifies within 50% of spot, returns the lowest-|delta| spread found and says so in its name.
+    /// </summary>
+    private static Structure Capped(Inputs i, double cap, double start, bool put)
+    {
+        Structure Make(string name, double k) => put ? PutSpread(i, name, k) : CallSpread(i, name, k);
+        var name = $"Delta-capped (|delta| <= {cap:0.#})";
+        Structure? best = null;
+        for (var k = start; put ? k - i.WingWidth > Math.Max(0, i.Spot * 0.5) : k <= i.Spot * 1.5; k += put ? -5 : 5)
+        {
+            var s = Make(name, k);
+            if (Math.Abs(s.NetDelta) <= cap) return s;
+            if (best == null || Math.Abs(s.NetDelta) < Math.Abs(best.NetDelta)) best = s;
+        }
+        best ??= Make(name, start);
+        return Make($"Delta-capped (cap {cap:0.#} not reached)", put ? best.ShortPut : best.ShortCall);
     }
 
     /// <summary>The out-of-the-money 5-point strike whose absolute delta is closest to the target.</summary>

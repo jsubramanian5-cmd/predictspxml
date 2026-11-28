@@ -114,9 +114,10 @@ public partial class MainWindow : Window
         }
 
         if (!TryParse(WingBox.Text, out var wing) || wing <= 0 ||
-            !TryParse(RateBox.Text, out var rate) || !TryParse(DivBox.Text, out var div))
+            !TryParse(RateBox.Text, out var rate) || !TryParse(DivBox.Text, out var div) ||
+            !TryParse(DeltaCapBox.Text, out var deltaCap) || deltaCap < 0)
         {
-            Message("Enter valid numbers for wing width, rate and dividend yield (Strategies tab).");
+            Message("Enter valid numbers for wing width, rate, dividend yield and spread delta cap (Strategies tab).");
             return;
         }
 
@@ -151,8 +152,8 @@ public partial class MainWindow : Window
                 rate / 100, div / 100, wing, f.P10.Value, f.P90.Value);
             var structures = strategy switch
             {
-                Strategies.PutCreditSpread => Condor.PutSpreads(inputs, ShortDeltas),
-                Strategies.CallCreditSpread => Condor.CallSpreads(inputs, ShortDeltas),
+                Strategies.PutCreditSpread => Condor.PutSpreads(inputs, ShortDeltas, deltaCap),
+                Strategies.CallCreditSpread => Condor.CallSpreads(inputs, ShortDeltas, deltaCap),
                 _ => SolveCondors(inputs),
             };
 

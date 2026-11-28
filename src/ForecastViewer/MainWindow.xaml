@@ -47,6 +47,9 @@
                         <TextBox x:Name="RateBox" Text="4.0" Width="50" Margin="6,0,16,0" />
                         <TextBlock Text="Div yield %" VerticalAlignment="Center" />
                         <TextBox x:Name="DivBox" Text="1.3" Width="50" Margin="6,0,16,0" />
+                        <TextBlock Text="Spread delta cap" VerticalAlignment="Center"
+                                   ToolTip="Credit spreads: largest |net delta| (share-equivalents per 1-lot) for the Delta-capped row" />
+                        <TextBox x:Name="DeltaCapBox" Text="1" Width="50" Margin="6,0,16,0" />
                         <Button Content="Recalculate" Padding="10,3" Click="Recalculate_Click" />
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Bottom" Foreground="#666" TextWrapping="Wrap" Margin="0,8,0,0"
