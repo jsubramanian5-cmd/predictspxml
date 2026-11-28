@@ -110,7 +110,7 @@ public partial class MainWindow : Window
         if (!TryParse(WingBox.Text, out var wing) || wing <= 0 ||
             !TryParse(RateBox.Text, out var rate) || !TryParse(DivBox.Text, out var div))
         {
-            Message("Enter valid numbers for wing width, rate and dividend yield (Iron condor tab).");
+            Message("Enter valid numbers for wing width, rate and dividend yield (Strategies > Iron Condor tab).");
             return;
         }
 
@@ -298,7 +298,7 @@ public partial class MainWindow : Window
         {
             Add(new TextBlock
             {
-                Text = "No paper trades yet. Tick the Paper box on a condor in the Iron condor tab to start your journal.",
+                Text = "No paper trades yet. Tick the Paper box on a condor in the Strategies > Iron Condor tab to start your journal.",
                 Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap,
             }, Dock.Top);
             return;
