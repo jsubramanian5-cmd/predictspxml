@@ -556,9 +556,9 @@ public partial class MainWindow : Window
         grid.Columns.Add(Col("Type", nameof(ForecastRow.SettlementType)));
         grid.Columns.Add(Col("Ref close", nameof(ForecastRow.ReferenceClose), "N2"));
         grid.Columns.Add(Col("P10", nameof(ForecastRow.P10), "N2"));
-        grid.Columns.Add(Col("Predicted (median)", nameof(ForecastRow.Median), "N2"));
         grid.Columns.Add(Col("P90", nameof(ForecastRow.P90), "N2"));
-        grid.Columns.Add(Col("Close that day", nameof(ForecastRow.CloseThatDay), "N2"));
+        grid.Columns.Add(Col("Predicted", nameof(ForecastRow.Median), "N2"));
+        grid.Columns.Add(Col("Actual-Close", nameof(ForecastRow.CloseThatDay), "N2"));
         grid.Columns.Add(Col("Settled at expiry", nameof(ForecastRow.Actual), "N2"));
         grid.Columns.Add(Col("Settled - predicted", nameof(ForecastRow.ErrorPoints), "+0.00;-0.00;0.00"));
         grid.Columns.Add(Col("In P10-P90", nameof(ForecastRow.InsideRange)));
@@ -618,7 +618,7 @@ public partial class MainWindow : Window
         var values = new UniformGrid { Columns = issued.Actual == null ? 4 : 5 };
         values.Children.Add(Stat("Reference close", F(issued.ReferenceClose), null));
         values.Children.Add(Stat("P10", F(issued.P10), Bps(issued.P10Bps)));
-        values.Children.Add(Stat("Predicted (median)", F(issued.Median), Bps(issued.MedianBps)));
+        values.Children.Add(Stat("Predicted", F(issued.Median), Bps(issued.MedianBps)));
         values.Children.Add(Stat("P90", F(issued.P90), Bps(issued.P90Bps)));
         if (issued.Actual != null)
             values.Children.Add(Stat("Settled at expiry", F(issued.Actual),

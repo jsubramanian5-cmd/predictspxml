@@ -25,6 +25,28 @@ from spx_forecast.reference import recent_mismatch_warning
 from spx_forecast.refresh import refresh_prices
 
 log = logging.getLogger('live_forecast')
+LOCK_PATH = Path('.runtime/live_forecast.lock')
+
+
+def acquire_run_lock(path=LOCK_PATH):
+    """Take an exclusive OS lock so only one live run writes artifacts at a time; None if another run holds it.
+
+    The OS releases it when the process exits, so a crashed run never leaves a stale lock. Two scheduled tasks
+    that fire together (e.g. a missed evening run catching up on wake beside the morning run) otherwise interleave
+    their writes to forecasts.csv and latest_forecast.csv."""
+    handle = open(path, 'a+')
+    try:
+        if sys.platform == 'win32':
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None
+    return handle
 
 
 def run(now=None, skip_refresh=False):
@@ -80,6 +102,11 @@ def main():
     now = pd.Timestamp(args.now) if args.now else None
     if now is not None and now.tzinfo is None:
         parser.error('--now needs a timezone, e.g. 2026-11-09T00:46:00Z')
+    lock = acquire_run_lock()
+    if lock is None:
+        log.error('another live forecast run is in progress (%s is locked); exiting without writing', LOCK_PATH)
+        log.info('exit code %d', ERROR)
+        sys.exit(ERROR)
     try:
         code = run(now, args.skip_refresh)
     except Exception:
