@@ -21,3 +21,27 @@ checked_at,horizon,timing_status,status
 2026-11-13 03:30:09.039174+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
 2026-11-17 02:11:07.598919+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
 2026-11-17 02:11:07.598919+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 11:39:36.448744+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 11:39:36.448744+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 11:39:36.448744+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 11:39:36.448744+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 12:13:06.425116+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 12:13:06.425116+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 12:30:06.220717+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-19 12:30:06.220717+00:00,monthly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-20; no spx, vix, vix9d value for 2026-11-20 yet"
+2026-11-23 12:51:49.306126+00:00,weekly,ready,published
+2026-11-23 12:51:49.306126+00:00,monthly,ready,published
+2026-11-23 12:51:49.306141+00:00,weekly,ready,published
+2026-11-23 12:51:49.306141+00:00,monthly,ready,published
+2026-11-24 00:01:24.222970+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-27; no spx, vix, vix9d value for 2026-11-27 yet"
+2026-11-24 00:01:24.222970+00:00,monthly,pending: no verified monthly contract expires after 2026-11-24; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-24; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+2026-11-24 00:01:56.545167+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-27; no spx, vix, vix9d value for 2026-11-27 yet"
+2026-11-24 00:01:56.545167+00:00,monthly,pending: no verified monthly contract expires after 2026-11-24; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-24; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+2026-11-26 15:57:41.982566+00:00,weekly,not_yet_eligible,"pending: no eligible contract with complete features for reference_date 2026-11-27; no spx, vix, vix9d value for 2026-11-27 yet"
+2026-11-26 15:57:41.982566+00:00,monthly,pending: no verified monthly contract expires after 2026-11-26; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-26; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+2026-11-28 22:53:48.526319+00:00,weekly,ready,published
+2026-11-28 22:53:48.526319+00:00,monthly,pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+2026-11-28 23:12:10.297719+00:00,weekly,ready,already_published
+2026-11-28 23:12:10.297719+00:00,monthly,pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+2026-11-28 23:25:56.130789+00:00,weekly,ready,already_published
+2026-11-28 23:25:56.130789+00:00,monthly,pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)

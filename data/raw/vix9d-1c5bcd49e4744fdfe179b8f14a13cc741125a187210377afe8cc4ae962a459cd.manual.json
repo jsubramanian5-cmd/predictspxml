@@ -1,0 +1,11 @@
+{
+  "dataset": "vix9d",
+  "source_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX9D_History.csv",
+  "sha256": "1c5bcd49e4744fdfe179b8f14a13cc741125a187210377afe8cc4ae962a459cd",
+  "snapshot": "vix9d-1c5bcd49e4744fdfe179b8f14a13cc741125a187210377afe8cc4ae962a459cd.raw",
+  "import_path": "data/imports/VIX9D_History.csv",
+  "source_method": "user_supplied_download",
+  "provenance": "User-supplied file attributed to official download URL",
+  "retrieved_at": "2026-11-23T12:51:45.095081+00:00",
+  "published_at": null
+}

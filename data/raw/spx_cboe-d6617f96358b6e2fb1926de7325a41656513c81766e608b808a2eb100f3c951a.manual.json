@@ -1,0 +1,11 @@
+{
+  "dataset": "spx_cboe",
+  "source_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/SPX_History.csv",
+  "sha256": "d6617f96358b6e2fb1926de7325a41656513c81766e608b808a2eb100f3c951a",
+  "snapshot": "spx_cboe-d6617f96358b6e2fb1926de7325a41656513c81766e608b808a2eb100f3c951a.raw",
+  "import_path": "data/imports/SPX_History.csv",
+  "source_method": "user_supplied_download",
+  "provenance": "User-supplied file attributed to official download URL",
+  "retrieved_at": "2026-11-28T22:53:39.792995+00:00",
+  "published_at": null
+}

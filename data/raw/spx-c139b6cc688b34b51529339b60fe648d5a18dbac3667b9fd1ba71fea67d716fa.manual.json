@@ -1,0 +1,11 @@
+{
+  "dataset": "spx",
+  "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500",
+  "sha256": "c139b6cc688b34b51529339b60fe648d5a18dbac3667b9fd1ba71fea67d716fa",
+  "snapshot": "spx-c139b6cc688b34b51529339b60fe648d5a18dbac3667b9fd1ba71fea67d716fa.raw",
+  "import_path": "data/imports/SP500.csv",
+  "source_method": "user_supplied_download",
+  "provenance": "User-supplied file attributed to official download URL",
+  "retrieved_at": "2026-11-23T12:51:45.065138+00:00",
+  "published_at": null
+}
