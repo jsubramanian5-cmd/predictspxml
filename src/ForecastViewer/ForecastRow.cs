@@ -24,8 +24,6 @@ public sealed class ForecastRow
 
     /// <summary>Settled level from the live scorecard; null until the expiration has settled.</summary>
     public Settlement? Settlement { get; set; }
-    /// <summary>SPX close on AsOfDate; null when that day is not a trading day or has no close yet.</summary>
-    public double? CloseThatDay { get; set; }
     public double? Actual =>IsIssued ? Settlement?.Level : null;
     public string ActualSource => Actual == null ? "" : Settlement!.Source;
     /// <summary>Actual minus median, the same sign as error_points in live_scorecard.csv.</summary>
