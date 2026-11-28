@@ -527,7 +527,7 @@ public partial class MainWindow : Window
         grid.Columns.Add(Col("P90", nameof(ForecastRow.P90), "N2"));
         grid.Columns.Add(Col("Predicted", nameof(ForecastRow.Median), "N2"));
         grid.Columns.Add(Col("Settled at expiry", nameof(ForecastRow.Actual), "N2"));
-        grid.Columns.Add(Col("Settled - predicted", nameof(ForecastRow.ErrorPoints), "+0.00;-0.00;0.00"));
+        grid.Columns.Add(Col("Predicted - settled", nameof(ForecastRow.PredictedMinusSettled), "+0.00;-0.00;0.00"));
         grid.Columns.Add(Col("In P10-P90", nameof(ForecastRow.InsideRange)));
         grid.Columns.Add(Col("Settled source", nameof(ForecastRow.ActualSource)));
         grid.Columns.Add(Col("P10 bps", nameof(ForecastRow.P10Bps), "N1"));
@@ -589,7 +589,7 @@ public partial class MainWindow : Window
         values.Children.Add(Stat("P90", F(issued.P90), Bps(issued.P90Bps)));
         if (issued.Actual != null)
             values.Children.Add(Stat("Settled at expiry", F(issued.Actual),
-                $"{issued.ErrorPoints:+0.00;-0.00;0.00} vs predicted, " +
+                $"predicted - settled {issued.PredictedMinusSettled:+0.00;-0.00;0.00}, " +
                 (issued.InsideRange == "Yes" ? "inside P10-P90" : "outside P10-P90")));
         stack.Children.Add(values);
         border.Child = stack;

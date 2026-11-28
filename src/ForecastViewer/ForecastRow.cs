@@ -26,8 +26,8 @@ public sealed class ForecastRow
     public Settlement? Settlement { get; set; }
     public double? Actual =>IsIssued ? Settlement?.Level : null;
     public string ActualSource => Actual == null ? "" : Settlement!.Source;
-    /// <summary>Actual minus median, the same sign as error_points in live_scorecard.csv.</summary>
-    public double? ErrorPoints => Actual - Median;
+    /// <summary>Median minus actual: the opposite sign of error_points in live_scorecard.csv.</summary>
+    public double? PredictedMinusSettled => Median - Actual;
     public string InsideRange =>
         Actual == null || P10 == null || P90 == null ? "" : Actual >= P10 && Actual <= P90 ? "Yes" : "No";
 
