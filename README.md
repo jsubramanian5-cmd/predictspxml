@@ -5,19 +5,18 @@ Source code, notebooks, input archives/CSVs, immutable snapshots, normalized dat
 results and saved model artifacts are versioned for cross-machine continuation.
 Virtual environments, runtime state, caches and credentials are excluded.
 
-On another machine, clone once:
+On another machine, clone once and use a Python 3.13 environment with the locked
+versions (see **Setup and execution** below):
 
 ```powershell
 git clone https://github.com/jsubramanian5-cmd/predictspxml.git
 cd predictspxml
-py -3.13 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.lock
-.\.venv\Scripts\python -m pip install --no-deps --no-build-isolation -e .
-.\.venv\Scripts\python scripts/start_jupyter.py
+python -m pip install --no-deps --no-build-isolation -e .
+python scripts/start_jupyter.py
 ```
 
 After that, use `git pull origin main` from a clean working tree to get updates.
-Reinstall `requirements.lock` if it changed. Data imports/snapshots are byte-preserved
+If `requirements.lock` changed, bring the environment's packages to the new pins. Data imports/snapshots are byte-preserved
 by `.gitattributes`, so source hashes stay valid across platforms. The included lock
 targets Windows x64/Python 3.13; other platforms need compatible dependency resolution.
 Existing executed notebooks can be opened without rerunning fits.
@@ -29,25 +28,26 @@ weekly SPXW PM/monthly SET AM ranges when verified data and timing permit.
 
 ## Setup and execution
 
-Tested host: Windows x64, Python 3.13.9. Use Python 3.13 for the included transitive lock.
-All model fits use CPU; XGBoost uses one thread. From the repository root in PowerShell:
+Tested host: Windows x64, Anaconda base Python 3.13.9 (`C:/Users/JKSub/anaconda3/python.exe`,
+plain `python` on PATH). There is no project venv. All model fits use CPU; XGBoost uses one
+thread. From the repository root in PowerShell:
 
 ```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.lock
-.\.venv\Scripts\python -m pip install --no-deps --no-build-isolation -e .
-.\.venv\Scripts\python -m pytest -q
-.\.venv\Scripts\python scripts/start_jupyter.py
+python -m pip install --no-deps --no-build-isolation -e .   # one-time editable install
+python -m pytest -q
+python scripts/start_jupyter.py
 ```
 
-If `py` is unavailable, replace it with the full Python executable path. On this host
-the interpreter is `C:/Users/JKSub/anaconda3/python.exe`. The checked-in lock freezes the
-installed runtime's transitive closure. XGBoost 3.1.3 was installed through the user's
-Anaconda environment and now passes the CPU quantile integration test. A clean online
-installation of the complete lock is still unverified. See [`VALIDATION.md`](VALIDATION.md).
+`requirements.lock` is generated from that Anaconda environment with
+`python scripts/lock_dependencies.py`, and the committed models were built with it (library
+versions are recorded in `artifacts/run_metadata.json`). Because the model pickles depend on
+those versions, after upgrading numpy, pandas, scikit-learn or XGBoost, regenerate the lock and
+rerun the backtest. Do not `pip install -r requirements.lock` into the Anaconda base
+environment; on a new machine, install it into a fresh Python 3.13 environment instead. A
+clean installation of the complete lock is still unverified. See [`VALIDATION.md`](VALIDATION.md).
 
-The launcher supports this host's venv inheriting Anaconda packages. If the venv has no
-JupyterLab web files, it selects the installed base interpreter's application directory
+The launcher also supports a venv that inherits Anaconda packages. If the active environment
+has no JupyterLab web files, it selects the installed base interpreter's application directory
 and includes its Jupyter data directory. Runtime files stay under `.runtime/`. It retains
 normal Jupyter authentication and existing explicit environment overrides.
 Use `python scripts/start_jupyter.py --check` to inspect the application directory without
@@ -83,8 +83,8 @@ For an already executed view, open `notebooks/spx_forecast.executed.ipynb`. If a
 notebook tab is still open, reopen the updated source before restarting and running all.
 
 ```powershell
-.\.venv\Scripts\python -m nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output spx_forecast.executed.ipynb notebooks/spx_forecast.ipynb
-.\.venv\Scripts\python -m nbconvert --to html notebooks/spx_forecast.executed.ipynb --output-dir artifacts
+python -m nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output spx_forecast.executed.ipynb notebooks/spx_forecast.ipynb
+python -m nbconvert --to html notebooks/spx_forecast.executed.ipynb --output-dir artifacts
 ```
 
 The user-requested short form works when Jupyter is on PATH:
@@ -102,12 +102,12 @@ scheduling. Entry point: `python -m scripts.run_live_forecast`.
 
 The calendar has been built from visually reviewed Cboe annual documents for 2016–2026
 plus exceptional-closure notices. Regenerate it with
-`.\.venv\Scripts\python scripts/build_calendar_import.py` after supplying the documented
+`python scripts/build_calendar_import.py` after supplying the documented
 source archives. Evidence and pinned transcriptions are in `docs/calendar_review.json`;
 the receipt is `artifacts/calendar_validation.json`. This records session existence,
 including early-close sessions, rather than intraday trading hours. Historical contract
 eligibility is generated separately with
-`.\.venv\Scripts\python -m scripts.build_contract_import`. The resulting schedule
+`python -m scripts.build_contract_import`. The resulting schedule
 classifies the requested EOW and standard monthly targets, rather than asserting
 strike-level tradeability or historical liquidity. See `docs/contract_review.json`.
 

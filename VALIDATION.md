@@ -3,6 +3,26 @@
 Date: 2026-11-06 (America/New_York). Repository instructions in the existing `AGENTS.md`
 were read before implementation and were not modified.
 
+## Environment switch: 2026-11-28
+
+- The project interpreter is now the **Anaconda base Python 3.13.9**
+  (`C:/Users/JKSub/anaconda3/python.exe`); the `.venv` described in the older entries below no
+  longer exists on this host. Those entries are kept as the historical record.
+- The models and backtest committed before this change were already built in Anaconda:
+  `artifacts/run_metadata.json` records numpy 2.3.5, pandas 2.3.3, scikit-learn 1.7.2 and
+  xgboost 3.2.0, matching the installed versions. The previous lock (numpy 2.1.3, pandas 2.2.3,
+  scikit-learn 1.6.1, xgboost 3.1.3) did not match them.
+- Regenerated `requirements.lock` with `scripts/lock_dependencies.py`: **114 distributions**,
+  44 unchanged and the rest moved to the installed versions. XGBoost is now taken from installed
+  metadata. Still pinned without a local install (optional jsonschema format extras):
+  fqdn, isoduration, rfc3987-syntax (new, required by jsonschema 4.25), uri-template, webcolors,
+  types-python-dateutil. `pyproject.toml` exact pins were aligned with the lock.
+- `spx_forecast` was editable-installed into Anaconda with
+  `python -m pip install --no-deps --no-build-isolation -e .`; no other packages changed. The live
+  runner now imports without `PYTHONPATH=src`.
+- `python -m pytest -q`: **65 passed**. A clean install of the full lock into a fresh environment
+  remains unverified.
+
 ## Resume check: 2026-11-07
 
 ### Visible training/test runs and actual-vs-prediction charts (later on 2026-11-07)

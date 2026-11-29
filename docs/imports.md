@@ -18,7 +18,7 @@ the download origin or treat the file modification time as publication evidence.
 ## `calendar.csv`
 
 The supplied annual PDFs have now been visually reviewed and transcribed for 2016–2026.
-Run `.\.venv\Scripts\python scripts/build_calendar_import.py` to regenerate this file;
+Run `python scripts/build_calendar_import.py` to regenerate this file;
 add `--render` to regenerate page PNGs/text under `.runtime/calendar_review/pages/`
 (requires PyMuPDF in the active environment). The reviewed PDF hashes, holiday dates,
 standard monthly markings and exceptional closure notices are pinned in
@@ -50,7 +50,7 @@ determines session lags, holiday shifts, remaining sessions and availability cut
 
 ## `contracts.csv`
 
-Generate this file with `.\.venv\Scripts\python -m scripts.build_contract_import`.
+Generate this file with `python -m scripts.build_contract_import`.
 The default as-of date is the configured end date (currently 2026-11-06); use `--as-of`
 to change it. The builder verifies reviewed source hashes and uses the policy in
 `docs/contract_review.json`, calendar markings and explicit SPXW settlement responses.
@@ -98,7 +98,7 @@ with contemporaneous Cboe specifications/circulars. Current rules alone are insu
 contain the *next* contract. For live forecasts, generate a separate calendar-derived file:
 
 ```powershell
-$env:PYTHONPATH = "src"; python -m scripts.build_upcoming_contracts --as-of 2026-11-09
+python -m scripts.build_upcoming_contracts --as-of 2026-11-09
 ```
 
 It uses the hash-pinned annual Cboe calendar and the same classification as `contracts.csv`
