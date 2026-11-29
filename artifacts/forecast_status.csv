@@ -1,3 +1,3 @@
 horizon,checked_at,timing_status,status
-weekly,2026-11-28 23:25:56.130789+00:00,ready,already_published
-monthly,2026-11-28 23:25:56.130789+00:00,pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-28; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
+weekly,2026-11-29 00:21:25.212026+00:00,ready,already_published
+monthly,2026-11-29 00:21:25.212026+00:00,pending: no verified monthly contract expires after 2026-11-29; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing),pending: no verified monthly contract expires after 2026-11-29; latest listed expiration is 2026-12-18 (extend data/imports/contracts.csv with the next official listing)
