@@ -98,11 +98,19 @@ def daily_forecast_table(forecasts, statuses, as_of, issued_by=None):
     return pd.DataFrame(rows, columns=DAILY_COLUMNS)
 
 
+def new_york_day(now, timezone="America/New_York"):
+    """The New York calendar day of a tz-aware instant, as a naive midnight Timestamp.
+
+    Use this, not `now.date()`, for any date derived from the run clock: the evening run (from 19:00 ET,
+    20:00 during daylight saving) is already the next day in UTC."""
+    return pd.Timestamp(now).tz_convert(timezone).normalize().tz_localize(None)
+
+
 def write_daily_forecast(output, forecasts, statuses, now, timezone="America/New_York"):
     """Write artifacts/daily/forecast_YYYY-MM-DD.csv (New York date) and artifacts/latest_forecast.csv.
 
     latest_forecast.csv only moves forward: a replay of an earlier day writes its dated file and leaves it alone."""
-    day = pd.Timestamp(now).tz_convert(timezone).normalize().tz_localize(None)
+    day = new_york_day(now, timezone)
     table = daily_forecast_table(forecasts, statuses, day, issued_by=now)
     folder = Path(output) / "daily"
     folder.mkdir(parents=True, exist_ok=True)

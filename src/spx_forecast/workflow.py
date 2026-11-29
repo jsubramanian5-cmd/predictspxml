@@ -200,7 +200,7 @@ def forecast_once(config, state, now=None):
             reference = upcoming_reference_date(schedule, horizon, now)
             if reference is None:
                 latest = schedule.loc[schedule.horizon.eq(horizon), "expiration"].max() if not schedule.empty else None
-                reason = (f"pending: no verified {horizon} contract expires after {now.date()}; latest listed expiration is "
+                reason = (f"pending: no verified {horizon} contract expires after {now.tz_convert('America/New_York').date()}; latest listed expiration is "
                           f"{pd.Timestamp(latest).date() if latest is not None and pd.notna(latest) else 'none'} "
                           "(extend data/imports/contracts.csv with the next official listing)")
                 statuses.append(dict(horizon=horizon, checked_at=now, timing_status=reason,

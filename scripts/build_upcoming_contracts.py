@@ -47,7 +47,7 @@ def build(as_of, lookahead_days=56, imports=Path('data/imports'), output=Path('a
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--as-of', default=str(pd.Timestamp.now().date()))
+    parser.add_argument('--as-of', default=str(pd.Timestamp.now(tz='America/New_York').date()))
     parser.add_argument('--lookahead-days', type=int, default=56)
     args = parser.parse_args()
     upcoming, receipt, through = build(args.as_of, args.lookahead_days)

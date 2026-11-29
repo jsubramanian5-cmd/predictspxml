@@ -20,7 +20,8 @@ from scripts.build_upcoming_contracts import build as build_upcoming
 from spx_forecast import workflow
 from spx_forecast.config import Config
 from spx_forecast.forecast import read_forecasts
-from spx_forecast.live import ERROR, append_history, exit_code, load_selected, write_daily_forecast, write_scorecard
+from spx_forecast.live import (ERROR, append_history, exit_code, load_selected, new_york_day, write_daily_forecast,
+                               write_scorecard)
 from spx_forecast.reference import recent_mismatch_warning
 from spx_forecast.refresh import refresh_prices
 
@@ -54,7 +55,8 @@ def run(now=None, skip_refresh=False):
     after the data load: input receipt times are stamped during the load, and a time captured earlier would
     make the first run after new data look a few seconds too early."""
     started = now if now is not None else pd.Timestamp.now(tz='UTC')
-    config = dataclasses.replace(Config(), end=str(started.date()), reference_date=None, live_cboe_spx=True)
+    today = new_york_day(started).date()  # not started.date(): evening runs are already tomorrow in UTC
+    config = dataclasses.replace(Config(), end=str(today), reference_date=None, live_cboe_spx=True)
     config.prepare()
     refresh_results = {}
     if skip_refresh:
@@ -62,7 +64,7 @@ def run(now=None, skip_refresh=False):
     else:
         refresh_results = refresh_prices(config.imports, timeout=config.timeout_seconds)
         log.info('1/4 price refresh: %s', json.dumps(refresh_results))
-    _, receipt, through = build_upcoming(started.date(), imports=config.imports, output=config.output)
+    _, receipt, through = build_upcoming(today, imports=config.imports, output=config.output)
     log.info('2/4 upcoming contracts: %d rows through %s (calendar ends %s)', receipt['rows'], through.date(),
              receipt['calendar_end'])
     warnings = []

@@ -245,3 +245,25 @@ def test_scorecard_scores_when_settled_uses_proxy_only_for_weekly_and_summarises
     summary = scorecard_summary(card.reset_index(), {'weekly': (0.783, 662.5)}).set_index('horizon')
     assert summary.loc['weekly', ['issued', 'scored', 'inside_80', 'proxy_actuals']].tolist() == [3, 3, 2, 2]
     assert summary.loc['weekly', 'backtest_coverage_80'] == 0.783 and summary.loc['monthly', 'scored'] == 0
+
+
+@pytest.mark.parametrize("instant, expected", [
+    ("2026-11-29T03:30:00Z", "2026-11-28"),  # 22:30 EST evening run: already the 29th in UTC
+    ("2026-11-28T12:30:00Z", "2026-11-28"),  # 07:30 EST morning run
+    ("2026-07-10T02:30:00Z", "2026-07-09"),  # 22:30 EDT evening run during daylight saving
+    ("2027-01-01T03:30:00Z", "2026-12-31"),  # New Year's Eve evening run
+])
+def test_new_york_day_uses_the_new_york_date_not_the_utc_date(instant, expected):
+    from spx_forecast.live import new_york_day
+    assert str(new_york_day(pd.Timestamp(instant)).date()) == expected
+
+
+def test_new_years_eve_evening_run_still_inside_the_calendar():
+    from types import SimpleNamespace
+    from spx_forecast.live import new_york_day
+    from spx_forecast.upcoming import CalendarRunwayError, check_calendar_runway
+    calendar = SimpleNamespace(frame=pd.DataFrame({"date": pd.to_datetime(["2026-12-30", "2026-12-31"])}))
+    evening = pd.Timestamp("2027-01-01T03:30:00Z")  # 22:30 ET on 2026-12-31
+    assert check_calendar_runway(calendar, new_york_day(evening).date())["runway_days"] == 0
+    with pytest.raises(CalendarRunwayError):  # the UTC date would have failed a day early
+        check_calendar_runway(calendar, evening.date())
