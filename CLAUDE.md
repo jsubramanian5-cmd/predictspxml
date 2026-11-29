@@ -8,25 +8,24 @@ Auditable SPX settlement quantile forecasts (p10/p50/p90) for two horizons: week
 
 ## Commands
 
-Windows / PowerShell, Python 3.13 (the lock targets Windows x64). Use the repo venv:
+Windows / PowerShell. The interpreter is the Anaconda base Python 3.13.9 (`C:\Users\JKSub\anaconda3\python.exe`, plain `python` on PATH); there is no project venv. `requirements.lock` and the `pyproject.toml` pins are generated from that environment, and the committed model pickles were built with it (library versions are recorded in `artifacts/run_metadata.json`). After upgrading numpy/pandas/scikit-learn/xgboost in Anaconda, rerun `scripts/lock_dependencies.py` and the backtest so the lock and models match again.
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements.lock
-.\.venv\Scripts\python -m pip install --no-deps --no-build-isolation -e .
-.\.venv\Scripts\python -m pytest -q                              # all tests
-.\.venv\Scripts\python -m pytest tests/test_live.py -q           # one file
-.\.venv\Scripts\python -m pytest tests/test_core.py -k name -q   # one test
-.\.venv\Scripts\python scripts/start_jupyter.py                  # use this launcher, not bare jupyter (--check to inspect)
-$env:PYTHONPATH = "src"; python -m scripts.run_live_forecast     # daily live run (--skip-refresh --now <ISO> to replay)
-.\.venv\Scripts\python -m scripts.build_contract_import          # regenerate contracts after a new settlement archive
-.\.venv\Scripts\python scripts/build_calendar_import.py          # regenerate calendar from reviewed Cboe docs
-.\.venv\Scripts\python scripts/build_notebook.py                 # regenerate notebooks/spx_forecast.ipynb (it is generated)
-.\.venv\Scripts\python -m scripts.build_upcoming_contracts       # calendar-derived unsettled contracts (live only; rerun after settlement refresh)
+python -m pip install --no-deps --no-build-isolation -e .    # one-time: editable install into Anaconda (no PYTHONPATH needed)
+python -m pytest -q                                          # all tests
+python -m pytest tests/test_live.py -q                       # one file
+python -m pytest tests/test_core.py -k name -q               # one test
+python scripts/start_jupyter.py                              # use this launcher, not bare jupyter (--check to inspect)
+python -m scripts.run_live_forecast                          # daily live run (--skip-refresh --now <ISO> to replay)
+python -m scripts.build_contract_import                      # regenerate contracts after a new settlement archive
+python scripts/build_calendar_import.py                      # regenerate calendar from reviewed Cboe docs
+python scripts/build_notebook.py                             # regenerate notebooks/spx_forecast.ipynb (it is generated)
+python -m scripts.build_upcoming_contracts                   # calendar-derived unsettled contracts (live only; rerun after settlement refresh)
 # Execute the notebook headlessly into the committed executed copy, then check it:
-.\.venv\Scripts\python -m nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output spx_forecast.executed.ipynb notebooks/spx_forecast.ipynb
-.\.venv\Scripts\python scripts/verify_notebook.py                # no error outputs, expected figures
-.\.venv\Scripts\python scripts/validate_backtest.py              # independently recheck exported backtest metrics/selection
-.\.venv\Scripts\python scripts/lock_dependencies.py              # regenerate requirements.lock from the installed env (see VALIDATION.md)
+python -m nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output spx_forecast.executed.ipynb notebooks/spx_forecast.ipynb
+python scripts/verify_notebook.py                            # no error outputs, expected figures
+python scripts/validate_backtest.py                          # independently recheck exported backtest metrics/selection
+python scripts/lock_dependencies.py                          # regenerate requirements.lock from the installed Anaconda env
 ```
 
 No linter/formatter is configured. Tests use synthetic fixtures only and need no network. Viewer: `dotnet build src/ForecastViewer` (bin/obj and the local `publish/` output are gitignored). Restart the Jupyter kernel after module edits.

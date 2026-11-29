@@ -15,10 +15,10 @@ roots = ['numpy', 'pandas', 'pyarrow', 'scikit-learn', 'xgboost', 'matplotlib',
          'requests', 'jupyterlab', 'nbformat', 'nbclient', 'nbconvert', 'ipykernel',
          'tzdata', 'lxml', 'pytest', 'setuptools', 'scipy', 'arrow', 'types-python-dateutil']
 queue = deque((name, frozenset()) for name in roots)
-seen, locked = set(), {}
+seen, locked, unverified = set(), {}, set()
 unavailable_pins = {'xgboost': '3.1.3', 'fqdn': '1.5.1', 'uri-template': '1.3.0',
                     'isoduration': '20.11.0', 'webcolors': '24.11.1',
-                    'types-python-dateutil': '2.9.0.20241206'}
+                    'types-python-dateutil': '2.9.0.20241206', 'rfc3987-syntax': '1.1.0'}
 while queue:
     name, extras = queue.popleft()
     name = canonicalize_name(name)
@@ -31,6 +31,7 @@ while queue:
     except PackageNotFoundError:
         if name in unavailable_pins:
             locked[name] = unavailable_pins[name]
+            unverified.add(name)
             continue
         raise
     locked[name] = dist.version
@@ -48,9 +49,9 @@ while queue:
                 raise RuntimeError(f'Missing transitive dependency: {raw}')
             print(f'Unverified local install: {canonical}=={unavailable_pins[canonical]}')
         queue.append((req.name, frozenset(req.extras)))
-header = '# Exact transitive pins for Windows x64, Python 3.13.9.\n'
-header += '# Generated from installed metadata plus uninstalled XGBoost/jsonschema-format pins.\n'
-header += '# Missing locally: xgboost, fqdn, isoduration, uri-template, webcolors, types-python-dateutil.\n'
+header = f'# Exact transitive pins for Windows x64, Python {sys.version.split()[0]}.\n'
+header += '# Generated from installed metadata (the Anaconda base environment) plus pins for packages not installed.\n'
+header += f'# Missing locally: {", ".join(sorted(unverified)) or "none"}.\n'
 header += '# See VALIDATION.md. Other OS/Python combinations require re-resolution.\n'
 Path('requirements.lock').write_text(header + '\n'.join(f'{name}=={locked[name]}' for name in sorted(locked)) + '\n')
 print(f'Locked {len(locked)} distributions for {sys.version.split()[0]}')
